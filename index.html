@@ -1,30 +1,157 @@
 
-  let id=document.getElementById('videoId').value.trim();
-  id=id.replace(/^.*(?:youtu\.be\/|v=|embed\/|shorts\/)/,'').split(/[?&]/)[0];
-  if(!id){alert('Video ID ထည့်ပါ');return;}
-  document.getElementById('player').innerHTML=
-  '<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(id)+'" allowfullscreen allow="autoplay; encrypted-media"></iframe>'+
-  '<p><button onclick="saveFavorite(\''+id+'\')">❤ Favorite သိမ်းရန်</button></p>';
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>MYO VIDEO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
+header{padding:24px 18px;background:linear-gradient(135deg,#390000,#17171e);border-bottom:2px solid #ed2525}
+.logo{font-size:30px;font-weight:bold;color:#ff3333}
+.sub{color:#aaa;font-size:13px;margin-top:5px}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#1b1b23;border:1px solid #30303a;border-radius:17px;padding:17px;margin-bottom:17px}
+h2{font-size:19px;margin-top:0}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #444;background:#101014;color:white;font-size:15px;margin:8px 0}
+button{border:0;border-radius:10px;padding:13px 16px;background:#ed2525;color:white;font-size:14px;font-weight:bold;margin:4px 2px}
+.secondary{background:#34343e}
+.searchbtn{width:100%;padding:15px}
+.note{font-size:12px;color:#aaa;line-height:1.6}
+.item{padding:12px;background:#292932;border-radius:11px;margin-top:10px}
+audio{width:100%;margin-top:12px}
+nav{display:flex;gap:8px;margin-bottom:15px}
+nav button{flex:1}
+.section{display:none}
+.section.active{display:block}
+footer{text-align:center;color:#777;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">▶ MYO VIDEO</div>
+<div class="sub">Your Video & Music Space</div>
+</header>
+<main>
+<nav>
+<button onclick="show('home')">Home</button>
+<button class="secondary" onclick="show('music')">MP3 Music</button>
+<button class="secondary" onclick="show('fav')">♥ Favorite</button>
+</nav>
+
+<section id="home" class="section active">
+<div class="card">
+<h2>🔍 YouTube Video ရှာရန်</h2>
+<input id="search" placeholder="သီချင်း / Video နာမည်ရေးပါ">
+<button class="searchbtn" onclick="searchYoutube()">▶ YouTube မှာရှာမယ်</button>
+<p class="note">ရှာပြီးရင် YouTube မှာ ဗီဒီယိုကို ရွေးကြည့်နိုင်ပါတယ်။</p>
+</div>
+
+<div class="card">
+<h2>▶ YouTube Video ဖွင့်ရန်</h2>
+<input id="videoLink" placeholder="YouTube Link ထည့်ပါ">
+<button class="searchbtn" onclick="openVideo()">ဗီဒီယိုဖွင့်မယ်</button>
+<button class="secondary" onclick="saveCurrent()">♥ Favorite သိမ်းရန်</button>
+<p class="note">YouTube Link အပြည့်အစုံကို ထည့်ပါ။</p>
+</div>
+</section>
+
+<section id="music" class="section">
+<div class="card">
+<h2>🎵 MP3 Music Player</h2>
+<p class="note">ဖုန်းထဲက MP3 သီချင်းဖိုင်ကို ရွေးပါ။</p>
+<input type="file" id="audioFile" accept="audio/*">
+<p id="audioName" class="note"></p>
+<audio id="audio" controls></audio>
+</div>
+</section>
+
+<section id="fav" class="section">
+<div class="card">
+<h2>♥ My Favorites</h2>
+<div id="favList"></div>
+</div>
+</section>
+</main>
+<footer>MYO VIDEO © 2026</footer>
+
+<script>
+function show(page){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+if(page==='fav')loadFav();
 }
 
-function saveFavorite(id){
-  let list=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
-  if(!list.includes(id))list.push(id);
-  localStorage.setItem('myoFavorites',JSON.stringify(list));
-  alert('Favorite သိမ်းပြီးပါပြီ');
+function searchYoutube(){
+let q=document.getElementById('search').value.trim();
+if(!q){alert('Video နာမည်ရေးပါ');return;}
+let url='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+window.open(url,'_blank');
 }
 
-function loadFavorites(){
-  let list=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
-  let box=document.getElementById('favoriteList');
-  box.innerHTML='';
-  if(!list.length){box.innerHTML='<p>Favorite မရှိသေးပါ</p>';return;}
-  list.forEach(id=>{
-    let div=document.createElement('div');
-    div.className='item';
-    let label=document.createElement('p');
-    label.textContent='Video ID: '+id;
-    let play=document.createElement('button');
-    play.textContent='Play';
-    play.onclick=()=>{
+function validUrl(value){
+try{
+let u=new URL(value.trim());
+return (u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')||u.hostname==='youtu.be')?u.href:'';
+}catch(e){return '';}
+}
+
+function openVideo(){
+let url=validUrl(document.getElementById('videoLink').value);
+if(!url){alert('မှန်ကန်တဲ့ YouTube Link ထည့်ပါ');return;}
+window.open(url,'_blank');
+}
+
+function saveCurrent(){
+let url=validUrl(document.getElementById('videoLink').value);
+if(!url){alert('အရင် YouTube Link ထည့်ပါ');return;}
+let list=JSON.parse(localStorage.getItem('myoFav')||'[]');
+if(list.some(x=>x.url===url)){alert('သိမ်းထားပြီးပါပြီ');return;}
+list.push({title:url,url:url});
+localStorage.setItem('myoFav',JSON.stringify(list));
+alert('Favorite သိမ်းပြီးပါပြီ');
+}
+
+function loadFav(){
+let list=JSON.parse(localStorage.getItem('myoFav')||'[]');
+let box=document.getElementById('favList');
+box.innerHTML='';
+if(!list.length){box.textContent='Favorite မရှိသေးပါ';return;}
+list.forEach((item,index)=>{
+let div=document.createElement('div');
+div.className='item';
+let name=document.createElement('p');
+name.textContent=item.title;
+let play=document.createElement('button');
+play.textContent='▶ ဖွင့်မယ်';
+play.onclick=()=>window.open(item.url,'_blank');
+let del=document.createElement('button');
+del.className='secondary';
+del.textContent='ဖျက်မယ်';
+del.onclick=()=>{
+let data=JSON.parse(localStorage.getItem('myoFav')||'[]');
+data.splice(index,1);
+localStorage.setItem('myoFav',JSON.stringify(data));
+loadFav();
+};
+div.append(name,play,del);
+box.appendChild(div);
+});
+}
+
+document.getElementById('audioFile').addEventListener('change',function(){
+if(this.files.length){
+let file=this.files[0];
+document.getElementById('audioName').textContent=file.name;
+let audio=document.getElementById('audio');
+audio.src=URL.createObjectURL(file);
+audio.play();
+}
+});
+</script>
+</body>
+</html>
+
 
