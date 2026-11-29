@@ -1,6 +1,14 @@
 
 
-<!DOCTYPE html>
+<
+  text-align:center;
+  border-bottom:2px solid #ff3030;
+}
+h1{color:#ff3030;margin:0;font-size:30px}
+nav{
+  display:flex;
+  justify-content:center;
+  gap:8px;DOCTYPE html>
 <html lang="my">
 <head>
 <meta charset="UTF-8">
@@ -17,14 +25,6 @@ body{
 header{
   background:#191923;
   padding:20px;
-  text-align:center;
-  border-bottom:2px solid #ff3030;
-}
-h1{color:#ff3030;margin:0;font-size:30px}
-nav{
-  display:flex;
-  justify-content:center;
-  gap:8px;
   padding:12px;
   flex-wrap:wrap;
 }
@@ -164,20 +164,4 @@ function loadFavorites(){
     remove.onclick=()=>{
       let updated=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
       updated=updated.filter(x=>x!==id);
-      localStorage.setItem('myoFavorites',JSON.stringify(updated));
-      loadFavorites();
-    };
-    div.append(label,play,remove);
-    box.appendChild(div);
-  });
-}
-
-document.getElementById('audioFile').addEventListener('change',function(){
-  if(this.files.length){
-    document.getElementById('audio').src=URL.createObjectURL(this.files[0]);
-    document.getElementById('audio').play();
-  }
-});
-</script>
-</body>
-</html>
+      localStorage.setItem('myoFavorites',JSON.s
