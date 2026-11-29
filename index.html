@@ -1,76 +1,183 @@
 
+
 <!DOCTYPE html>
 <html lang="my">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Myo Video</title>
+<title>MYO VIDEO</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#101018;
- color:white;
- font-family:Arial,sans-serif;
+  margin:0;
+  background:#101018;
+  color:white;
+  font-family:Arial,sans-serif;
 }
 header{
- padding:20px;
- background:#191925;
- font-size:24px;
- font-weight:bold;
- color:#ff4d78;
+  background:#191923;
+  padding:20px;
+  text-align:center;
+  border-bottom:2px solid #ff3030;
 }
-.search{
- padding:15px;
-}
-input{
- width:100%;
- padding:14px;
- border:0;
- border-radius:10px;
- font-size:16px;
-}
-h3{padding:0 15px}
-.card{
- margin:15px;
- padding:20px;
- background:#222231;
- border-radius:12px;
+h1{color:#ff3030;margin:0;font-size:30px}
+nav{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  padding:12px;
+  flex-wrap:wrap;
 }
 button{
- background:#ff4d78;
- color:white;
- border:0;
- padding:12px 20px;
- border-radius:8px;
+  background:#ff3030;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  font-size:15px;
+  cursor:pointer;
 }
-nav{
- position:fixed;
- bottom:0;
- width:100%;
- background:#191925;
- display:flex;
- justify-content:space-around;
- padding:18px 5px;
+input{
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid #555;
+  background:#222230;
+  color:white;
+  margin:8px 0;
 }
+main{padding:15px;max-width:700px;margin:auto}
+.panel{
+  background:#191923;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+}
+h2{font-size:20px;color:#ff5555}
+iframe{
+  width:100%;
+  aspect-ratio:16/9;
+  border:0;
+  border-radius:10px;
+}
+.item{
+  background:#292936;
+  padding:12px;
+  border-radius:8px;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+.item button{margin:5px 4px 0 0}
+small{color:#aaa}
+footer{text-align:center;color:#888;padding:20px}
 </style>
 </head>
 <body>
-<header>▶ MYO VIDEO</header>
-<div class="search">
-<input placeholder="ဗီဒီယို ရှာရန်...">
-</div>
-<h3>မင်္ဂလာပါ 👋</h3>
-<div class="card">
-<h3>MYO VIDEO APP</h3>
-<p>Welcome to Myo Video</p>
-<button>စတင်မယ်</button>
-</div>
+
+<header>
+<h1>MYO VIDEO</h1>
+<p>Video & Music Player</p>
+</header>
+
 <nav>
-<span>🏠 Home</span>
-<span>🔍 Search</span>
-<span>❤️ Favorite</span>
-<span>👤 Profile</span>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('music')">MP3 Music</button>
+<button onclick="showPage('favorites')">Favorite</button>
 </nav>
+
+<main>
+<section id="home" class="panel">
+<h2>YouTube Video ရှာရန်</h2>
+<input id="search" placeholder="သီချင်း / Video ရှာရန်">
+<button onclick="searchVideo()">Search</button>
+<div id="searchResult"></div>
+
+<h2>Video ကြည့်ရန်</h2>
+<input id="videoId" placeholder="YouTube Video ID ထည့်ရန်">
+<button onclick="playVideo()">Play Video</button>
+<div id="player"></div>
+</section>
+
+<section id="music" class="panel" hidden>
+<h2>MP3 Music Player</h2>
+<p>ဖုန်းထဲက MP3 သီချင်းရွေးပါ</p>
+<input type="file" id="audioFile" accept="audio/*">
+<audio id="audio" controls style="width:100%;margin-top:15px"></audio>
+</section>
+
+<section id="favorites" class="panel" hidden>
+<h2>My Favorites</h2>
+<div id="favoriteList"></div>
+</section>
+</main>
+
+<footer>MYO VIDEO © 2026</footer>
+
+<script>
+function showPage(page){
+  document.querySelectorAll('main section').forEach(s=>s.hidden=true);
+  document.getElementById(page).hidden=false;
+  if(page==='favorites') loadFavorites();
+}
+
+function searchVideo(){
+  const q=document.getElementById('search').value.trim();
+  if(!q){alert('Video နာမည်ထည့်ပါ');return;}
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank');
+}
+
+function playVideo(){
+  let id=document.getElementById('videoId').value.trim();
+  id=id.replace(/^.*(?:youtu\.be\/|v=|embed\/|shorts\/)/,'').split(/[?&]/)[0];
+  if(!id){alert('Video ID ထည့်ပါ');return;}
+  document.getElementById('player').innerHTML=
+  '<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(id)+'" allowfullscreen allow="autoplay; encrypted-media"></iframe>'+
+  '<p><button onclick="saveFavorite(\''+id+'\')">❤ Favorite သိမ်းရန်</button></p>';
+}
+
+function saveFavorite(id){
+  let list=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
+  if(!list.includes(id))list.push(id);
+  localStorage.setItem('myoFavorites',JSON.stringify(list));
+  alert('Favorite သိမ်းပြီးပါပြီ');
+}
+
+function loadFavorites(){
+  let list=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
+  let box=document.getElementById('favoriteList');
+  box.innerHTML='';
+  if(!list.length){box.innerHTML='<p>Favorite မရှိသေးပါ</p>';return;}
+  list.forEach(id=>{
+    let div=document.createElement('div');
+    div.className='item';
+    let label=document.createElement('p');
+    label.textContent='Video ID: '+id;
+    let play=document.createElement('button');
+    play.textContent='Play';
+    play.onclick=()=>{
+      showPage('home');
+      document.getElementById('videoId').value=id;
+      playVideo();
+    };
+    let remove=document.createElement('button');
+    remove.textContent='ဖျက်ရန်';
+    remove.onclick=()=>{
+      let updated=JSON.parse(localStorage.getItem('myoFavorites')||'[]');
+      updated=updated.filter(x=>x!==id);
+      localStorage.setItem('myoFavorites',JSON.stringify(updated));
+      loadFavorites();
+    };
+    div.append(label,play,remove);
+    box.appendChild(div);
+  });
+}
+
+document.getElementById('audioFile').addEventListener('change',function(){
+  if(this.files.length){
+    document.getElementById('audio').src=URL.createObjectURL(this.files[0]);
+    document.getElementById('audio').play();
+  }
+});
+</script>
 </body>
 </html>
