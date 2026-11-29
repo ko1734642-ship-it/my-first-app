@@ -1,0 +1,13 @@
+{
+  "background_color": "#101014",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "MYO VIDEO",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "MYO VIDEO",
+  "start_url": "/",
+  "theme_color": "#101014",
+  "id": "/my-first-app/",
+  "description": "MYO VIDEO is a video and music app. Search YouTube videos, save favorites, and play MP3 music."
+}
